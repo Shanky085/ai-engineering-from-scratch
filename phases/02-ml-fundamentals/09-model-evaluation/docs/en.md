@@ -631,19 +631,36 @@ if __name__ == "__main__":
 
 ## Use It
 
-With scikit-learn, evaluation is built into the workflow:
+With scikit-learn, evaluation is built into the workflow. Reuse the same synthetic
+classification data as Build It. From the repository root, enter the lesson's
+code directory and install scikit-learn in your Python environment if needed:
+
+```bash
+cd phases/02-ml-fundamentals/09-model-evaluation/code
+python -m pip install "scikit-learn>=1.3"
+```
+
+Run this block in a Python session started in that directory:
 
 ```python
-from sklearn.model_selection import cross_val_score, StratifiedKFold, learning_curve
-from sklearn.metrics import (
-    accuracy_score, precision_score, recall_score, f1_score,
-    roc_auc_score, confusion_matrix, mean_squared_error, r2_score,
-)
+from evaluation import make_classification_data
+from sklearn.model_selection import cross_val_score, StratifiedKFold
 from sklearn.linear_model import LogisticRegression
 
-model = LogisticRegression()
-scores = cross_val_score(model, X, y, cv=StratifiedKFold(5), scoring="f1")
+X, y = make_classification_data(n=300, seed=42)
+model = LogisticRegression(max_iter=1000)
+cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+scores = cross_val_score(model, X, y, cv=cv, scoring="f1")
+
+print("F1 scores per fold:", scores.round(4))
+print(f"Mean validation F1: {scores.mean():.4f}")
 ```
+
+Each score comes from one held-out validation fold. The mean is a cross-validation
+estimate, not a final test-set score: keep a separate test set for the final
+evaluation if you use these results to choose or tune a model. See the
+[scikit-learn cross-validation guide](https://scikit-learn.org/stable/modules/cross_validation.html)
+(checked 2026-12-23).
 
 The from-scratch versions show exactly what cross-validation does (no magic, just for-loops and index tracking), how each metric is computed (just counting TP/FP/TN/FN), and why stratification matters (preserving class ratios in each fold). The library versions add parallelism, more scoring options, and integration with pipelines.
 
